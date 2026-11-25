@@ -1,0 +1,33 @@
+<section class="dashboard">
+
+  <div class="dashboard-header">
+    <h2>Operations Dashboard</h2>
+    <p>Real-time logistics performance overview</p>
+  </div>
+
+  <div class="metrics-grid">
+
+    @for (metric of metrics; track metric.label) {
+
+      <article class="metric-card">
+
+        <span class="metric-label">
+          {{ metric.label }}
+        </span>
+
+        <div class="metric-value">
+          {{ metric.value }}
+          <small>{{ metric.unit }}</small>
+        </div>
+
+      </article>
+
+    }
+
+  </div>
+
+  <div class="remote-status">
+    Dashboard Micro Frontend is running successfully.
+  </div>
+
+</section>

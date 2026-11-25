@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.dashboard {
+  padding: 24px;
+}
+
+.dashboard-header {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 26px;
+  }
+
+  p {
+    margin: 0;
+    color: #64748b;
+  }
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(200px, 1fr)
+  );
+  gap: 20px;
+}
+
+.metric-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.metric-label {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.metric-value {
+  margin-top: 12px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #0f172a;
+
+  small {
+    font-size: 13px;
+    font-weight: 400;
+    color: #64748b;
+  }
+}
+
+.remote-status {
+  margin-top: 24px;
+  padding: 16px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  color: #047857;
+}
