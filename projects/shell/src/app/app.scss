@@ -54,14 +54,23 @@
 }
 
 .nav-item {
-  display: block;
-  padding: 12px 16px;
-  border-radius: 6px;
-  color: #cbd5e1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 
-  &.active {
+  &:hover:not(.disabled) {
     background: #334155;
     color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  &.disabled {
+    cursor: default;
+    opacity: 0.45;
   }
 }
 
