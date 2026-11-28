@@ -1,31 +1,49 @@
 <div class="shell-layout">
-
   <header class="header">
+    <div class="brand">LogiFlow 360</div>
 
-    <div class="brand">
-      LogiFlow 360
-    </div>
+    <div class="facility-selector">
 
-    <div class="user-info">
-      Operations Admin
-    </div>
+  <label for="facility">
+    Facility
+  </label>
 
+  <select
+    id="facility"
+    #facilitySelect
+    [value]="facilityContext.selectedFacilityId()"
+    (change)="onFacilityChange(facilitySelect.value)">
+
+    @for (
+      facility of facilityContext.facilities;
+      track facility.id
+    ) {
+
+      <option [value]="facility.id">
+        {{ facility.name }}
+      </option>
+
+    }
+
+  </select>
+
+</div>
+
+    <div class="user-info">Operations Admin</div>
   </header>
 
   <div class="workspace">
-
     <aside class="sidebar">
-
       <h4>Operations</h4>
 
       <nav aria-label="Main navigation">
-
         <a
           routerLink="/"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
-          class="nav-item">
+          class="nav-item"
+        >
           Home
         </a>
 
@@ -33,32 +51,28 @@
           routerLink="/dashboard"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          class="nav-item">
+          class="nav-item"
+        >
           Dashboard
         </a>
 
-        <span class="nav-item disabled">
+        <a
+          routerLink="/tracking"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+        >
           Tracking
-        </span>
+        </a>
 
-        <span class="nav-item disabled">
-          Equipment
-        </span>
+        <span class="nav-item disabled"> Equipment </span>
 
-        <span class="nav-item disabled">
-          Alerts
-        </span>
-
+        <span class="nav-item disabled"> Alerts </span>
       </nav>
-
     </aside>
 
     <main class="content">
-
       <router-outlet></router-outlet>
-
     </main>
-
   </div>
-
 </div>

@@ -18,7 +18,10 @@ module.exports = withNativeFederation({
       requiredVersion: 'auto'
     })
   },
-
+  sharedMappings: [
+    'shared-models',
+    'shared-state'
+  ],
   skip: [
     'rxjs/ajax',
     'rxjs/fetch',

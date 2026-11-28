@@ -1,0 +1,30 @@
+<section class="error-container" role="alert">
+
+  <div class="error-icon" aria-hidden="true">
+    !
+  </div>
+
+  <h2>{{ featureName }} is temporarily unavailable</h2>
+
+  <p>
+    We could not load this module.
+    Other operational modules may still be available.
+  </p>
+
+  <div class="actions">
+
+    <button
+      type="button"
+      (click)="retry()">
+
+      Retry
+
+    </button>
+
+    <a routerLink="/">
+      Return to Home
+    </a>
+
+  </div>
+
+</section>

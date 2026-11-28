@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
-import { loadRemoteModule } from
-  '@angular-architects/native-federation';
+
+import {
+  loadRemoteRoutes
+} from './core/federation/remote-loader';
 
 export const routes: Routes = [
 
@@ -15,10 +17,19 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     loadChildren: () =>
-      loadRemoteModule(
+      loadRemoteRoutes(
         'mfe-dashboard',
-        './Routes'
-      ).then(m => m.routes)
+        'Dashboard'
+      )
+  },
+
+  {
+    path: 'tracking',
+    loadChildren: () =>
+      loadRemoteRoutes(
+        'mfe-tracking',
+        'Parcel Tracking'
+      )
   },
 
   {

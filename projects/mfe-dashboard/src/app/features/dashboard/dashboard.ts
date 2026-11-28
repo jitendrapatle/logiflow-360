@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
-
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  ParcelSelectionService,
+  FacilityContextService
+} from 'shared-state';
 interface DashboardMetric {
   label: string;
   value: number;
@@ -13,6 +17,13 @@ interface DashboardMetric {
   styleUrl: './dashboard.scss'
 })
 export class Dashboard {
+
+  constructor(){
+    
+  }
+  private readonly router = inject(Router);
+  private readonly parcelSelection = inject(ParcelSelectionService)
+  readonly facilityContext = inject(FacilityContextService);
 
   readonly metrics: DashboardMetric[] = [
     {
@@ -37,4 +48,8 @@ export class Dashboard {
     }
   ];
 
+  investigateParcel(parcelId:string):void{
+    this.parcelSelection.selectParcel(parcelId);
+    void this.router.navigate(['/tracking'])
+  }
 }

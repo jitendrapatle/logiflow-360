@@ -56,6 +56,33 @@
   }
 }
 
+.incident-card {
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  h3 {
+    margin-top: 0;
+    color: #b91c1c;
+  }
+
+  button {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 3px;
+    }
+  }
+}
+
 .remote-status {
   margin-top: 24px;
   padding: 16px;

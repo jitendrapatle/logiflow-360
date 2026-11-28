@@ -2,6 +2,10 @@
 
   <div class="dashboard-header">
     <h2>Operations Dashboard</h2>
+    <p>
+  Current Facility:
+  {{ facilityContext.selectedFacility()?.name }}
+</p>
     <p>Real-time logistics performance overview</p>
   </div>
 
@@ -25,7 +29,21 @@
     }
 
   </div>
+<section class="incident-card">
 
+  <h3>Operational Exception</h3>
+
+  <p>Parcel PCL-1002 is delayed at Conveyor CV-102.</p>
+
+  <button
+    type="button"
+    (click)="investigateParcel('PCL-1002')">
+
+    Investigate parcel
+
+  </button>
+
+</section>
   <div class="remote-status">
     Dashboard Micro Frontend is running successfully.
   </div>

@@ -90,3 +90,21 @@
     color: #64748b;
   }
 }
+
+.facility-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  label {
+    font-size: 14px;
+  }
+
+  select {
+    padding: 8px 12px;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #ffffff;
+  }
+}
