@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 
-import {
-  loadRemoteRoutes
-} from './core/federation/remote-loader';
+import { loadRemoteModule } from
+  '@angular-architects/native-federation';
+
+import { RemoteUnavailable } from
+  './shared/remote-unavailable/remote-unavailable';
 
 export const routes: Routes = [
 
@@ -17,19 +19,39 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     loadChildren: () =>
-      loadRemoteRoutes(
-        'mfe-dashboard',
-        'Dashboard'
-      )
+      loadRemoteModule('mfe-dashboard', './Routes')
+        .then(m => m.routes)
+        .catch(error => {
+
+          console.error(error);
+
+          return [
+            {
+              path: '',
+              component: RemoteUnavailable
+            }
+          ];
+
+        })
   },
 
   {
     path: 'tracking',
     loadChildren: () =>
-      loadRemoteRoutes(
-        'mfe-tracking',
-        'Parcel Tracking'
-      )
+      loadRemoteModule('mfe-tracking', './Routes')
+        .then(m => m.routes)
+        .catch(error => {
+
+          console.error(error);
+
+          return [
+            {
+              path: '',
+              component: RemoteUnavailable
+            }
+          ];
+
+        })
   },
 
   {
@@ -38,3 +60,49 @@ export const routes: Routes = [
   }
 
 ];
+
+
+
+
+/////////
+
+// import { Routes } from '@angular/router';
+
+// import {
+//   loadRemoteRoutes
+// } from './core/federation/remote-loader';
+
+// export const routes: Routes = [
+
+//   {
+//     path: '',
+//     pathMatch: 'full',
+//     loadComponent: () =>
+//       import('./features/home/home')
+//         .then(m => m.Home)
+//   },
+
+//   {
+//     path: 'dashboard',
+//     loadChildren: () =>
+//       loadRemoteRoutes(
+//         'mfe-dashboard',
+//         'Dashboard'
+//       )
+//   },
+
+//   {
+//     path: 'tracking',
+//     loadChildren: () =>
+//       loadRemoteRoutes(
+//         'mfe-tracking',
+//         'Parcel Tracking'
+//       )
+//   },
+
+//   {
+//     path: '**',
+//     redirectTo: ''
+//   }
+
+// ];
