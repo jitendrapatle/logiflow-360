@@ -8,6 +8,7 @@ export type ParcelStatus =
 export interface Parcel {
 
   id: string;
+  facilityId: string;
   destination: string;
   location: string;
   status: ParcelStatus;

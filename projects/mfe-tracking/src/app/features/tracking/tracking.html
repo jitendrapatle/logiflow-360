@@ -1,4 +1,95 @@
-@let selectedId = selectedParcel$ | async;
+
+<section class="tracking-page">
+
+  <h2>Parcel Tracking</h2>
+
+  <p>Monitor parcel movements across facilities.</p>
+
+  @if (loading()) {
+
+    <div class="loading-state" role="status">
+      Loading parcels...
+    </div>
+
+  } @else if (errorMessage()) {
+
+    <div class="error-state">
+
+      <p role="alert">{{ errorMessage() }}</p>
+
+      <button type="button" (click)="loadParcels()">
+        Retry
+      </button>
+
+    </div>
+
+  } @else {
+
+    <div class="table-container">
+
+      <table class="parcel-table">
+
+        <thead>
+          <tr>
+            <th scope="col">Parcel ID</th>
+            <th scope="col">Facility</th>
+            <th scope="col">Destination</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (parcel of parcels(); track parcel.id) {
+
+            <tr>
+              <td>{{ parcel.id }}</td>
+              <td>{{ parcel.facilityId }}</td>
+              <td>{{ parcel.destination }}</td>
+              <td>{{ parcel.location }}</td>
+              <td>
+                <span
+                  class="status"
+                  [class.delayed]="parcel.status === 'DELAYED'">
+                  {{ parcel.status }}
+                </span>
+              </td>
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="5">No parcels found.</td>
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  }
+
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- @let selectedId = selectedParcel$ | async;
 <section class="tracking">
 
   <header class="page-header">
@@ -44,7 +135,7 @@
 
       <tbody>
 
-        @for (parcel of parcels; track parcel.id) {
+        @for (parcel of parcels(); track parcel.id) {
 
           <tr [class.selected-row]="parcel.id === selectedId">
             <td>{{ parcel.id }}</td>
@@ -67,4 +158,4 @@
 
   </div>
 
-</section>
+</section> -->
