@@ -1,0 +1,77 @@
+{
+  "facilities": [
+    {
+      "id": "FAC-001",
+      "name": "Pune Sorting Centre",
+      "city": "Pune"
+    },
+    {
+      "id": "FAC-002",
+      "name": "Mumbai Distribution Hub",
+      "city": "Mumbai"
+    },
+    {
+      "id": "FAC-003",
+      "name": "Delhi Parcel Centre",
+      "city": "Delhi"
+    }
+  ],
+  "parcels": [
+    {
+      "id": "PCL-1001",
+      "facilityId": "FAC-001",
+      "destination": "Mumbai",
+      "location": "Sorting Zone A",
+      "status": "IN_TRANSIT"
+    },
+    {
+      "id": "PCL-1002",
+      "facilityId": "FAC-001",
+      "destination": "Delhi",
+      "location": "Conveyor CV-102",
+      "status": "DELAYED"
+    },
+    {
+      "id": "PCL-1003",
+      "facilityId": "FAC-001",
+      "destination": "Bangalore",
+      "location": "Dispatch Zone B",
+      "status": "DISPATCHED"
+    },
+    {
+      "id": "PCL-1004",
+      "facilityId": "FAC-001",
+      "destination": "Hyderabad",
+      "location": "Scanning Zone C",
+      "status": "PROCESSING"
+    },
+    {
+      "id": "PCL-1005",
+      "facilityId": "FAC-002",
+      "destination": "Pune",
+      "location": "Conveyor CV-201",
+      "status": "DELAYED"
+    },
+    {
+      "id": "PCL-1006",
+      "facilityId": "FAC-002",
+      "destination": "Chennai",
+      "location": "Sorting Zone B",
+      "status": "IN_TRANSIT"
+    },
+    {
+      "id": "PCL-1007",
+      "facilityId": "FAC-003",
+      "destination": "Jaipur",
+      "location": "Dispatch Zone A",
+      "status": "DISPATCHED"
+    },
+    {
+      "id": "PCL-1008",
+      "facilityId": "FAC-003",
+      "destination": "Lucknow",
+      "location": "Scanning Zone B",
+      "status": "PROCESSING"
+    }
+  ]
+}
