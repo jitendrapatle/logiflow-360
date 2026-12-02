@@ -8,7 +8,11 @@ module.exports = withNativeFederation({
   },
 
   shared: {
-    ...shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+    ...shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto',
+      includeSecondaries: true }),
+    
+    // Explicitly ensure rxjs-interop is shared if shareAll missed it
+    '@angular/core/rxjs-interop': { singleton: true, strictVersion: true, requiredVersion: 'auto' },
   },
   sharedMappings: [
     'shared-models',
@@ -29,6 +33,6 @@ module.exports = withNativeFederation({
     // New feature for more performance and avoiding
     // issues with node libs. Comment this out to
     // get the traditional behavior:
-    ignoreUnusedDeps: true,
+    ignoreUnusedDeps: false,
   },
 });

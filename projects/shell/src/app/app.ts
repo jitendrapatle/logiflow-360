@@ -1,19 +1,11 @@
-import {
-  Component,
-  inject
-} from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import {
   RouterOutlet,
   RouterLink,
   RouterLinkActive
 } from '@angular/router';
-
-import {
-  FacilityContextService,
-  ParcelSelectionService
-} from 'shared-state';
-
+import {FacilityContextService, ParcelSelectionService} from 'shared-state'
 @Component({
   selector: 'app-root',
   imports: [
@@ -25,23 +17,36 @@ import {
   styleUrl: './app.scss'
 })
 export class App {
+  
+  readonly facilityContext = inject(FacilityContextService);
 
-  readonly facilityContext =
-    inject(FacilityContextService);
+  private parcelSelection = inject(ParcelSelectionService);
 
-  private readonly parcelSelection =
-    inject(ParcelSelectionService);
+  readonly facilities = [
+    {
+      id: 'FAC-001',
+      name: 'Pune Sorting Centre'
+    },
+    {
+      id: 'FAC-002',
+      name: 'Mumbai Distribution Hub'
+    },
+    {
+      id: 'FAC-003',
+      name: 'Delhi Parcel Centre'
+    }
+  ];
 
-  onFacilityChange(id: string): void {
+  onFacilityChange(facilityId: string): void {
 
-    if (id !== this.facilityContext.selectedFacilityId()) {
+    if (facilityId !== this.facilityContext.selectedFacility()) {
 
-      this.facilityContext.selectFacility(id);
+      this.facilityContext.setFacility(facilityId);
 
       this.parcelSelection.clearSelection();
 
     }
 
   }
-
+  
 }

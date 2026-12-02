@@ -5,6 +5,33 @@
 
   <p>Monitor parcel movements across facilities.</p>
 
+  @if (!loading() && !errorMessage()) {
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+
+      <p>Total Parcels</p>
+
+      <h2>{{ totalParcels() }}</h2>
+
+    </article>
+
+    <article class="summary-card">
+
+      <p>Delayed Parcels</p>
+
+      <h2 class="delayed-count">
+        {{ delayedParcels() }}
+      </h2>
+
+    </article>
+
+  </div>
+
+}
+
+
   @if (loading()) {
 
     <div class="loading-state" role="status">

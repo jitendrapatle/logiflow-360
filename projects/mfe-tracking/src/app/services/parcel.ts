@@ -1,21 +1,40 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Parcel } from 'shared-models'
+
+import { Parcel } from 'shared-models';
+
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
-export class ParcelService  {
+export class ParcelService {
+
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:3000/api/parcels';
+  private readonly apiUrl =
+    'http://localhost:3000/api/parcels';
 
-  getParcels():Observable<Parcel[]>{
-    return this.http.get<Parcel[]>(this.apiUrl)
+  getParcels(facilityId?: string): Observable<Parcel[]> {
+
+    let params = new HttpParams();
+
+    if (facilityId) {
+      params = params.set('facilityId', facilityId);
+    }
+
+    return this.http.get<Parcel[]>(this.apiUrl, {
+      params
+    });
+
   }
-  getParcelsById(id:string):Observable<Parcel>{
+
+  getParcelById(id: string): Observable<Parcel> {
+
     return this.http.get<Parcel>(
-      `{this.apiUrl}/${id}`
-    ); 
+      `${this.apiUrl}/${id}`
+    );
+
   }
+
 }

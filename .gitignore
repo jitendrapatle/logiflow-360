@@ -13,6 +13,7 @@ yarn-error.log
 
 # Moke server backend
 /mock-server/node_modules
+/mock-server/.env
 
 # IDEs and editors
 .idea/

@@ -2,7 +2,7 @@
   <header class="header">
     <div class="brand">LogiFlow 360</div>
 
-    <div class="facility-selector">
+     <div class="facility-selector">
 
   <label for="facility">
     Facility
@@ -11,11 +11,11 @@
   <select
     id="facility"
     #facilitySelect
-    [value]="facilityContext.selectedFacilityId()"
+    [value]="facilityContext.selectedFacility()"
     (change)="onFacilityChange(facilitySelect.value)">
 
     @for (
-      facility of facilityContext.facilities;
+      facility of facilities;
       track facility.id
     ) {
 

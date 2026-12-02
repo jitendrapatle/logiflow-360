@@ -1,65 +1,121 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
- import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
-import type { Parcel } from 'shared-models';
+import {
+  Component,
+  OnInit,
+  DestroyRef,
+  Injector,
+  inject,
+  signal,
+  computed
+} from '@angular/core';
 
 import {
-  ParcelSelectionService,
-  FacilityContextService
-} from 'shared-state';
+  toObservable,
+  takeUntilDestroyed
+} from '@angular/core/rxjs-interop';
+
+import {
+  combineLatest,
+  switchMap,
+  catchError,
+  finalize,
+  of
+} from 'rxjs';
+
+import { Parcel } from 'shared-models';
+import { FacilityContextService } from 'shared-state';
+
 import { ParcelService } from '../../services/parcel';
-import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-tracking',
   imports: [],
   templateUrl: './tracking.html',
-  styleUrl: './tracking.scss',
+  styleUrl: './tracking.scss'
 })
-export class Tracking implements OnInit{
-  readonly facilityContext =  inject(FacilityContextService);
-  
-  private readonly parcelSelection = inject(ParcelSelectionService);
-  private readonly parcelService = inject(ParcelService)
-  private readonly destroyRef = inject(DestroyRef)
-  readonly selectedParcel$ = this.parcelSelection.selectedParcel$;
+export class Tracking implements OnInit {
 
+  private parcelService = inject(ParcelService);
+  private facilityContext = inject(FacilityContextService);
+  private destroyRef = inject(DestroyRef);
 
-  readonly parcels = signal<Parcel[]>([]);
-  loading = signal<boolean>(false);
+  // UI state
+  parcels = signal<Parcel[]>([]);
+  loading = signal(false);
   errorMessage = signal('');
 
+  // Derived UI state
+  totalParcels = computed(() =>
+    this.parcels().length
+  );
 
-  ngOnInit(): void {
-    this.loadParcels();
-  }
+  delayedParcels = computed(() =>
+    this.parcels().filter(
+      parcel => parcel.status === 'DELAYED'
+    ).length
+  );
 
-  loadParcels(){
-    if(this.loading()){
-      return
-    }
-    this.loading.set(true);
-    this.errorMessage.set('');
+  // Facility changes
+  private facility$ = toObservable(
+    this.facilityContext.selectedFacility
+  );
 
-    this.parcelService.getParcels().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(()=>{
-        this.loading.set(false)
-      })
+  // Retry changes
+  private retryCount = signal(0);
+
+  private retry$ = toObservable(this.retryCount);
+
+  ngOnInit(): void { 
+    combineLatest([
+      this.facility$,
+      this.retry$
+    ])
+    .pipe(
+
+      switchMap(([facilityId]) => {
+
+        this.loading.set(true);
+        this.errorMessage.set('');
+        this.parcels.set([]);
+
+        return this.parcelService
+          .getParcels(facilityId)
+          .pipe(
+
+            catchError(error => {
+
+              console.error(error);
+
+              this.errorMessage.set(
+                'Unable to load parcels. Please try again.'
+              );
+
+              return of<Parcel[]>([]);
+
+            }),
+
+            finalize(() => {
+              this.loading.set(false);
+            })
+
+          );
+
+      }),
+
+      takeUntilDestroyed(this.destroyRef)
+
     )
-    .subscribe({
-      next: (data)=>{
-        this.parcels.set(data)
-      },
-      error: (error)=>{
-        console.error(error);
-        this.errorMessage.set('Unable to load parcels. Please try again.');
-        
-      }
+    .subscribe(data => {
+
+      this.parcels.set(data);
+
     });
+
   }
 
-  clearSelection(): void {
-    this.parcelSelection.clearSelection();
+  loadParcels(): void {
+
+    this.retryCount.update(count => count + 1);
+
   }
+
 }
