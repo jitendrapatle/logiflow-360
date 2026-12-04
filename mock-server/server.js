@@ -1,11 +1,21 @@
 
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
+
 const db = require('./db.json');
+const authRoutes = require('./routes/auth.routes');
 
 const app = express();
-const PORT = 3000;
 
+const PORT = process.env.PORT || 3000;
+
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is missing');
+}
+
+// Middleware
 app.use(cors({
   origin: [
     'http://localhost:4200',
@@ -16,20 +26,27 @@ app.use(cors({
 
 app.use(express.json());
 
-// Health check
+// Authentication routes
+app.use('/api/auth', authRoutes);
+
+// Health API
 app.get('/api/health', (req, res) => {
+
   res.json({
     status: 'UP',
     message: 'LogiFlow API is running'
   });
+
 });
 
-// Get facilities
+// Facilities API
 app.get('/api/facilities', (req, res) => {
+
   res.json(db.facilities);
+
 });
 
-// Get parcels with optional facility filter
+// Parcels API
 app.get('/api/parcels', (req, res) => {
 
   const facilityId = req.query.facilityId;
@@ -37,16 +54,18 @@ app.get('/api/parcels', (req, res) => {
   let parcels = db.parcels;
 
   if (facilityId) {
+
     parcels = parcels.filter(
       parcel => parcel.facilityId === facilityId
     );
+
   }
 
   res.json(parcels);
 
 });
 
-// Get parcel by ID
+// Parcel details API
 app.get('/api/parcels/:id', (req, res) => {
 
   const id = req.params.id;
@@ -56,18 +75,21 @@ app.get('/api/parcels/:id', (req, res) => {
   );
 
   if (!parcel) {
+
     return res.status(404).json({
       message: 'Parcel not found'
     });
+
   }
 
   res.json(parcel);
 
 });
 
-// Start backend server
 app.listen(PORT, () => {
+
   console.log(
     `LogiFlow API running at http://localhost:${PORT}`
   );
+
 });

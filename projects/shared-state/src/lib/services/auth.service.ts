@@ -1,0 +1,133 @@
+
+import {
+  Injectable,
+  inject,
+  signal,
+  computed
+} from '@angular/core';
+
+import { HttpClient } from '@angular/common/http';
+
+import { Observable, tap } from 'rxjs';
+
+import type {
+  User,
+  LoginRequest,
+  LoginResponse,
+  AuthSession
+} from 'shared-models';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl =
+    'http://localhost:3000/api/auth';
+
+  private readonly storageKey =
+    'logiflow_auth_session';
+
+  // Private authentication state
+  private readonly session = signal<AuthSession | null>(
+    this.restoreSession()
+  );
+
+  // Public read-only derived state
+  readonly currentUser = computed<User | null>(() =>
+    this.session()?.user ?? null
+  );
+
+  readonly token = computed(() =>
+    this.session()?.token ?? null
+  );
+
+  readonly isLoggedIn = computed(() =>
+    this.session() !== null
+  );
+
+  readonly userRole = computed(() =>
+    this.currentUser()?.role ?? null
+  );
+
+  // Login
+  login(
+    credentials: LoginRequest
+  ): Observable<LoginResponse> {
+
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/login`,
+      credentials
+    ).pipe(
+
+      tap(response => {
+
+        const session: AuthSession = {
+          token: response.token,
+          user: response.user
+        };
+
+        this.saveSession(session);
+
+      })
+
+    );
+
+  }
+
+  // Logout
+  logout(): void {
+
+    sessionStorage.removeItem(this.storageKey);
+
+    this.session.set(null);
+
+  }
+
+  // Save authentication details
+  private saveSession(session: AuthSession): void {
+
+    sessionStorage.setItem(
+      this.storageKey,
+      JSON.stringify(session)
+    );
+
+    this.session.set(session);
+
+  }
+
+  // Restore authentication after refresh
+  private restoreSession(): AuthSession | null {
+
+    try {
+
+      const storedSession = sessionStorage.getItem(
+        this.storageKey
+      );
+
+      if (!storedSession) {
+        return null;
+      }
+
+      const session = JSON.parse(storedSession) as AuthSession;
+
+      if (!session?.token || !session?.user?.id) {
+        sessionStorage.removeItem(this.storageKey);
+        return null;
+      }
+
+      return session;
+
+    } catch {
+
+      sessionStorage.removeItem(this.storageKey);
+
+      return null;
+
+    }
+
+  }
+
+}
