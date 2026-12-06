@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   ParcelSelectionService,
-  FacilityContextService
+  FacilityContextService,
+  AuthService
 } from 'shared-state';
 interface DashboardMetric {
   label: string;
@@ -21,6 +22,7 @@ export class Dashboard {
   constructor(){
     
   }
+  readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly parcelSelection = inject(ParcelSelectionService)
   readonly facilityContext = inject(FacilityContextService);

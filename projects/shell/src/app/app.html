@@ -1,67 +1,82 @@
 <div class="shell-layout">
   <header class="header">
     <div class="brand">LogiFlow 360</div>
+<div class="header-actions">
+    @if (authService.isLoggedIn()) {
+    <div class="facility-selector">
 
-     <div class="facility-selector">
+      <label for="facility">
+        Facility
+      </label>
 
-  <label for="facility">
-    Facility
-  </label>
+      <select id="facility" #facilitySelect [value]="facilityContext.selectedFacility()"
+        (change)="onFacilityChange(facilitySelect.value)">
 
-  <select
-    id="facility"
-    #facilitySelect
-    [value]="facilityContext.selectedFacility()"
-    (change)="onFacilityChange(facilitySelect.value)">
+        @for (
+        facility of facilities;
+        track facility.id
+        ) {
 
-    @for (
-      facility of facilities;
-      track facility.id
-    ) {
+        <option [value]="facility.id">
+          {{ facility.name }}
+        </option>
 
-      <option [value]="facility.id">
-        {{ facility.name }}
-      </option>
+        }
+
+      </select>
+
+    </div>
+    <div class="user-info">
+
+        <strong>
+          {{ authService.currentUser()?.name }}
+        </strong>
+
+        <small>
+          {{ authService.userRole() }}
+        </small>
+
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+
+        Logout
+
+      </button>
+  }
+    @else {
+
+      <a
+        routerLink="/login"
+        class="login-link">
+
+        Login
+
+      </a>
 
     }
-
-  </select>
-
-</div>
-
-    <div class="user-info">Operations Admin</div>
+    </div>
   </header>
 
   <div class="workspace">
+    @if (authService.isLoggedIn()) {
     <aside class="sidebar">
       <h4>Operations</h4>
 
       <nav aria-label="Main navigation">
-        <a
-          routerLink="/"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          class="nav-item"
-        >
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page" class="nav-item">
           Home
         </a>
 
-        <a
-          routerLink="/dashboard"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          class="nav-item"
-        >
+        <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
           Dashboard
         </a>
 
-        <a
-          routerLink="/tracking"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          class="nav-item"
-        >
+        <a routerLink="/tracking" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
           Tracking
         </a>
 
@@ -70,8 +85,9 @@
         <span class="nav-item disabled"> Alerts </span>
       </nav>
     </aside>
-
-    <main class="content">
+  }
+    <main class="content"
+    [class.full-width]="!authService.isLoggedIn()">
       <router-outlet></router-outlet>
     </main>
   </div>

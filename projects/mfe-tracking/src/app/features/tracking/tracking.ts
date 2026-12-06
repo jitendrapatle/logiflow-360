@@ -22,7 +22,7 @@ import {
 } from 'rxjs';
 
 import { Parcel } from 'shared-models';
-import { FacilityContextService } from 'shared-state';
+import { AuthService, FacilityContextService } from 'shared-state';
 
 import { ParcelService } from '../../services/parcel';
 
@@ -33,7 +33,7 @@ import { ParcelService } from '../../services/parcel';
   styleUrl: './tracking.scss'
 })
 export class Tracking implements OnInit {
-
+  readonly authService = inject(AuthService)
   private parcelService = inject(ParcelService);
   private facilityContext = inject(FacilityContextService);
   private destroyRef = inject(DestroyRef);

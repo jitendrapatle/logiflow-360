@@ -2,7 +2,17 @@
 <section class="tracking-page">
 
   <h2>Parcel Tracking</h2>
+@if (authService.currentUser(); as user) {
 
+  <p class="operator-info">
+
+    Signed in as: {{ user.name }}
+
+    ({{ user.role }})
+
+  </p>
+
+}
   <p>Monitor parcel movements across facilities.</p>
 
   @if (!loading() && !errorMessage()) {

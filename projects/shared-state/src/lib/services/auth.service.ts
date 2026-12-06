@@ -99,28 +99,26 @@ export class AuthService {
   }
 
   // Restore authentication after refresh
-  private restoreSession(): AuthSession | null {
 
-    try {
+private restoreSession(): AuthSession | null {
 
-      const storedSession = sessionStorage.getItem(
-        this.storageKey
-      );
+  try {
 
-      if (!storedSession) {
-        return null;
-      }
+    const storedSession = sessionStorage.getItem(
+      this.storageKey
+    );
 
-      const session = JSON.parse(storedSession) as AuthSession;
+    if (!storedSession) {
+      return null;
+    }
 
-      if (!session?.token || !session?.user?.id) {
-        sessionStorage.removeItem(this.storageKey);
-        return null;
-      }
+    const session = JSON.parse(storedSession) as AuthSession;
 
-      return session;
-
-    } catch {
+    if (
+      !session?.token ||
+      !session?.user?.id ||
+      this.isTokenExpired(session.token)
+    ) {
 
       sessionStorage.removeItem(this.storageKey);
 
@@ -128,6 +126,48 @@ export class AuthService {
 
     }
 
+    return session;
+
+  } catch {
+
+    sessionStorage.removeItem(this.storageKey);
+
+    return null;
+
   }
+
+}
+
+
+ private isTokenExpired(token: string): boolean {
+
+  try {
+
+    const payload = token.split('.')[1];
+
+    if (!payload) {
+      return true;
+    }
+
+    const base64 = payload
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+
+    const decoded = JSON.parse(atob(base64));
+
+    if (typeof decoded.exp !== 'number') {
+      return true;
+    }
+
+    return decoded.exp * 1000 <= Date.now();
+
+  } catch {
+
+    return true;
+
+  }
+
+}
+
 
 }

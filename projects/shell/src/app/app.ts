@@ -1,11 +1,22 @@
-import { Component, inject } from '@angular/core';
 
 import {
+  Component,
+  inject
+} from '@angular/core';
+
+import {
+  Router,
   RouterOutlet,
   RouterLink,
   RouterLinkActive
 } from '@angular/router';
-import {FacilityContextService, ParcelSelectionService} from 'shared-state'
+
+import {
+  AuthService,
+  FacilityContextService,
+  ParcelSelectionService
+} from 'shared-state';
+
 @Component({
   selector: 'app-root',
   imports: [
@@ -17,10 +28,18 @@ import {FacilityContextService, ParcelSelectionService} from 'shared-state'
   styleUrl: './app.scss'
 })
 export class App {
-  
-  readonly facilityContext = inject(FacilityContextService);
 
-  private parcelSelection = inject(ParcelSelectionService);
+  readonly authService = inject(AuthService);
+
+  readonly facilityContext = inject(
+    FacilityContextService
+  );
+
+  private readonly parcelSelection = inject(
+    ParcelSelectionService
+  );
+
+  private readonly router = inject(Router);
 
   readonly facilities = [
     {
@@ -39,7 +58,10 @@ export class App {
 
   onFacilityChange(facilityId: string): void {
 
-    if (facilityId !== this.facilityContext.selectedFacility()) {
+    if (
+      facilityId !==
+      this.facilityContext.selectedFacility()
+    ) {
 
       this.facilityContext.setFacility(facilityId);
 
@@ -48,5 +70,17 @@ export class App {
     }
 
   }
-  
+
+  logout(): void {
+
+    this.authService.logout();
+
+    this.parcelSelection.clearSelection();
+
+    this.facilityContext.setFacility('FAC-001');
+
+    void this.router.navigate(['/login']);
+
+  }
+
 }

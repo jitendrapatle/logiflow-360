@@ -2,6 +2,17 @@
 
   <div class="dashboard-header">
     <h2>Operations Dashboard</h2>
+@if (authService.currentUser(); as user) {
+
+  <div class="welcome-message">
+
+    <h2>Welcome, {{ user.name }}</h2>
+
+    <p>Current role: {{ user.role }}</p>
+
+  </div>
+
+}
     <p>
   Current Facility:
   {{ facilityContext.selectedFacility()}}
