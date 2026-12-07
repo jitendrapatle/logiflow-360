@@ -16,6 +16,7 @@ import type {
   LoginResponse,
   AuthSession
 } from 'shared-models';
+import { API_BASE_URL } from '../config/api.config';
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +26,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-    'http://localhost:3000/api/auth';
+    `${API_BASE_URL}/auth`;
 
   private readonly storageKey =
     'logiflow_auth_session';
