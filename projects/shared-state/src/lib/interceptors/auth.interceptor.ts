@@ -12,8 +12,7 @@ import { API_BASE_URL } from '../config/api.config';
 export const authInterceptor: HttpInterceptorFn = (
   req,
   next
-) => {
-  debugger; 
+) => { 
 
   // Only intercept our backend API requests
   const isLogiFlowApi =

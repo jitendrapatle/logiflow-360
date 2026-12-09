@@ -5,7 +5,12 @@ const express = require('express');
 const cors = require('cors');
 
 const db = require('./db.json');
+
 const authRoutes = require('./routes/auth.routes');
+
+const {
+  authenticateToken
+} = require('./middleware/auth.middleware');
 
 const app = express();
 
@@ -15,7 +20,7 @@ if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is missing');
 }
 
-// Middleware
+// Global middleware
 app.use(cors({
   origin: [
     'http://localhost:4200',
@@ -26,10 +31,10 @@ app.use(cors({
 
 app.use(express.json());
 
-// Authentication routes
+// Public authentication routes
 app.use('/api/auth', authRoutes);
 
-// Health API
+// Public health API
 app.get('/api/health', (req, res) => {
 
   res.json({
@@ -39,52 +44,96 @@ app.get('/api/health', (req, res) => {
 
 });
 
-// Facilities API
-app.get('/api/facilities', (req, res) => {
+// Protected facilities API
+app.get(
+  '/api/facilities',
+  authenticateToken,
+  (req, res) => {
 
-  res.json(db.facilities);
-
-});
-
-// Parcels API
-app.get('/api/parcels', (req, res) => {
-
-  const facilityId = req.query.facilityId;
-
-  let parcels = db.parcels;
-
-  if (facilityId) {
-
-    parcels = parcels.filter(
-      parcel => parcel.facilityId === facilityId
-    );
+    res.json(db.facilities);
 
   }
+);
 
-  res.json(parcels);
+// Protected parcels API
+app.get(
+  '/api/parcels',
+  authenticateToken,
+  (req, res) => {
 
-});
+    const facilityId = req.query.facilityId;
 
-// Parcel details API
-app.get('/api/parcels/:id', (req, res) => {
+    let parcels = db.parcels;
 
-  const id = req.params.id;
+    if (facilityId) {
 
-  const parcel = db.parcels.find(
-    parcel => parcel.id === id
-  );
+      parcels = parcels.filter(
+        parcel => parcel.facilityId === facilityId
+      );
 
-  if (!parcel) {
+    }
 
-    return res.status(404).json({
-      message: 'Parcel not found'
+    res.json(parcels);
+
+  }
+);
+
+// Protected parcel details API
+app.get(
+  '/api/parcels/:id',
+  authenticateToken,
+  (req, res) => {
+
+    const id = req.params.id;
+
+    const parcel = db.parcels.find(
+      parcel => parcel.id === id
+    );
+
+    if (!parcel) {
+
+      return res.status(404).json({
+        message: 'Parcel not found'
+      });
+
+    }
+
+    res.json(parcel);
+
+  }
+);
+
+app.get(
+
+  '/api/admin/summary',
+
+  authenticateToken,
+
+  (req, res) => {
+
+    if (req.user.role !== 'ADMIN') {
+
+      return res.status(403).json({
+        message: 'Administrator access is required'
+      });
+
+    }
+
+    res.json({
+
+      totalFacilities: db.facilities.length,
+
+      totalParcels: db.parcels.length,
+
+      delayedParcels: db.parcels.filter(
+        parcel => parcel.status === 'DELAYED'
+      ).length
+
     });
 
   }
 
-  res.json(parcel);
-
-});
+);
 
 app.listen(PORT, () => {
 

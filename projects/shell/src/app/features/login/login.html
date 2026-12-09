@@ -10,7 +10,15 @@
       <p>Sign in to your operations workspace</p>
 
     </div>
+@if (sessionMessage()) {
 
+  <div class="session-message" role="status">
+
+    {{ sessionMessage() }}
+
+  </div>
+
+}
     <form
       [formGroup]="loginForm"
       (ngSubmit)="onSubmit()"

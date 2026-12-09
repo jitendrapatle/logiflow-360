@@ -64,51 +64,77 @@ export class Tracking implements OnInit {
 
   private retry$ = toObservable(this.retryCount);
 
-  ngOnInit(): void { 
+  ngOnInit(): void {
     combineLatest([
       this.facility$,
       this.retry$
     ])
-    .pipe(
+      .pipe(
 
-      switchMap(([facilityId]) => {
+        switchMap(([facilityId]) => {
 
-        this.loading.set(true);
-        this.errorMessage.set('');
-        this.parcels.set([]);
+          this.loading.set(true);
+          this.errorMessage.set('');
+          this.parcels.set([]);
 
-        return this.parcelService
-          .getParcels(facilityId)
-          .pipe(
+          return this.parcelService
+            .getParcels(facilityId)
+            .pipe(
 
-            catchError(error => {
+              catchError(error => {
 
-              console.error(error);
+                if (error.status === 0) {
 
-              this.errorMessage.set(
-                'Unable to load parcels. Please try again.'
-              );
+                  this.errorMessage.set(
+                    'Unable to connect to the server. Please check your connection.'
+                  );
 
-              return of<Parcel[]>([]);
+                } else if (error.status === 401) {
 
-            }),
+                  this.errorMessage.set(
+                    'Your session is no longer valid.'
+                  );
 
-            finalize(() => {
-              this.loading.set(false);
-            })
+                } else if (error.status === 403) {
 
-          );
+                  this.errorMessage.set(
+                    'You do not have permission to access parcel information.'
+                  );
 
-      }),
+                } else if (error.status >= 500) {
 
-      takeUntilDestroyed(this.destroyRef)
+                  this.errorMessage.set(
+                    'The server is temporarily unavailable. Please try again.'
+                  );
 
-    )
-    .subscribe(data => {
+                } else {
 
-      this.parcels.set(data);
+                  this.errorMessage.set(
+                    'Unable to load parcels. Please try again.'
+                  );
 
-    });
+                }
+
+                return of<Parcel[]>([]);
+
+              }),
+
+              finalize(() => {
+                this.loading.set(false);
+              })
+
+            );
+
+        }),
+
+        takeUntilDestroyed(this.destroyRef)
+
+      )
+      .subscribe(data => {
+
+        this.parcels.set(data);
+
+      });
 
   }
 

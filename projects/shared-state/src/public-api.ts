@@ -8,3 +8,4 @@ export * from './lib/services/facility-context.service';
 export * from './lib/services/auth.service';
 export * from './lib/config/api.config'
 export * from './lib/interceptors/auth.interceptor';
+export * from './lib/interceptors/error.interceptor';
