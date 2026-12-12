@@ -5,12 +5,14 @@ import { loadRemoteModule } from
 
 import { RemoteUnavailable } from
   './shared/remote-unavailable/remote-unavailable';
+import { authGuard } from 'shared-state';
 
 export const routes: Routes = [
 
   {
     path: '',
     pathMatch: 'full',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/home/home')
         .then(m => m.Home)
@@ -23,6 +25,7 @@ export const routes: Routes = [
 
   {
     path: 'dashboard',
+    canActivate: [authGuard],
     loadChildren: () =>
       loadRemoteModule('mfe-dashboard', './Routes')
         .then(m => m.routes)
@@ -42,6 +45,7 @@ export const routes: Routes = [
 
   {
     path: 'tracking',
+    canActivate: [authGuard],
     loadChildren: () =>
       loadRemoteModule('mfe-tracking', './Routes')
         .then(m => m.routes)

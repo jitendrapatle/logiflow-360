@@ -9,3 +9,4 @@ export * from './lib/services/auth.service';
 export * from './lib/config/api.config'
 export * from './lib/interceptors/auth.interceptor';
 export * from './lib/interceptors/error.interceptor';
+export * from './lib/guards/auth.guard';

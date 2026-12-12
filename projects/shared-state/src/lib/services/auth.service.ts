@@ -170,5 +170,12 @@ private restoreSession(): AuthSession | null {
 
 }
 
+hasValidSession(): boolean {
+
+  const token = this.token();
+
+  return !!token && !this.isTokenExpired(token);
+
+}
 
 }
