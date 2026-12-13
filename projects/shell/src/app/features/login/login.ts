@@ -29,25 +29,25 @@ export class Login {
 
   readonly sessionMessage = signal(
 
-  this.route.snapshot.queryParamMap.get('reason')
-    === 'session-expired'
+    this.route.snapshot.queryParamMap.get('reason')
+      === 'session-expired'
 
-    ? 'Your session has expired. Please sign in again.'
+      ? 'Your session has expired. Please sign in again.'
 
-    : ''
+      : ''
 
-);
+  );
 
-  loginForm  = this.fb.nonNullable.group({
-    email : ['', [Validators.required, Validators.email]],
-    password : ['', [Validators.required]],
+  loginForm = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]],
   })
 
-  onSubmit() : void{
-    if(this.loading()){
+  onSubmit(): void {
+    if (this.loading()) {
       return;
     }
-    if(this.loginForm.invalid){
+    if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
@@ -58,25 +58,48 @@ export class Login {
     this.sessionMessage.set('');
     this.authService.login(credentials).pipe(
       takeUntilDestroyed(this.destroyref),
-      finalize(()=>{
+      finalize(() => {
         this.loading.set(false)
       })
     ).subscribe({
-      next: ()=>{
-        void this.router.navigate(['/dashboard']);
+      next: () => {
+
+        const returnUrl =
+          this.route.snapshot.queryParamMap.get('returnUrl');
+
+        const landingPage =
+          this.authService.hasPermission('dashboard:view')
+            ? '/dashboard'
+            : '/tracking';
+
+        const allowedReturnUrls = [
+          '/',
+          '/dashboard',
+          '/tracking'
+        ];
+
+        const target =
+          returnUrl && allowedReturnUrls.includes(returnUrl)
+            ? returnUrl
+            : landingPage;
+
+        void this.router.navigateByUrl(target, {
+          replaceUrl: true
+        });
+
       },
-      error : error =>{
-        if(error.status === 401){
+      error: error => {
+        if (error.status === 401) {
           this.errorMessage.set(
-              'Invalid email or password.'
-            );
-        }else {
+            'Invalid email or password.'
+          );
+        } else {
 
-            this.errorMessage.set(
-              'Unable to sign in. Please try again.'
-            );
+          this.errorMessage.set(
+            'Unable to sign in. Please try again.'
+          );
 
-          }
+        }
       }
     })
   }

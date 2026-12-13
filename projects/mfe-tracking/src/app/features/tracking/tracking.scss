@@ -92,3 +92,16 @@ button {
 .delayed-count {
   color: #b91c1c;
 }
+
+.permission-info {
+  margin: 12px 0;
+  font-size: 14px;
+
+  .permission-allowed {
+    color: #166534;
+  }
+
+  .permission-readonly {
+    color: #475569;
+  }
+}

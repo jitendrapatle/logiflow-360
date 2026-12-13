@@ -46,13 +46,19 @@
 
   <p>Parcel PCL-1002 is delayed at Conveyor CV-102.</p>
 
+@if (
+  authService.hasPermission('parcel:investigate')
+) {
+
   <button
     type="button"
     (click)="investigateParcel('PCL-1002')">
 
-    Investigate parcel
+    Investigate Parcel
 
   </button>
+
+}
 
 </section>
   <div class="remote-status">

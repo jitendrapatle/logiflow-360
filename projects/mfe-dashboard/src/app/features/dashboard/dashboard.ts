@@ -19,8 +19,8 @@ interface DashboardMetric {
 })
 export class Dashboard {
 
-  constructor(){
-    
+  constructor() {
+
   }
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -50,8 +50,20 @@ export class Dashboard {
     }
   ];
 
-  investigateParcel(parcelId:string):void{
+  investigateParcel(parcelId: string): void {
+
+    if (
+      !this.authService.hasValidSession() ||
+      !this.authService.hasPermission('parcel:investigate')
+    ) {
+
+      return;
+
+    }
+
     this.parcelSelection.selectParcel(parcelId);
-    void this.router.navigate(['/tracking'])
+
+    void this.router.navigate(['/tracking']);
+
   }
 }

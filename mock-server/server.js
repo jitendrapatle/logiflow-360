@@ -1,5 +1,9 @@
 
 require('dotenv').config();
+const {
+  authorizeRoles,
+  authorizePermission
+} = require('./middleware/authorization.middleware');
 
 const express = require('express');
 const cors = require('cors');
@@ -56,9 +60,15 @@ app.get(
 );
 
 // Protected parcels API
+
 app.get(
+
   '/api/parcels',
+
   authenticateToken,
+
+  authorizePermission('parcel:view'),
+
   (req, res) => {
 
     const facilityId = req.query.facilityId;
@@ -76,18 +86,24 @@ app.get(
     res.json(parcels);
 
   }
+
 );
 
+
 // Protected parcel details API
+
 app.get(
+
   '/api/parcels/:id',
+
   authenticateToken,
+
+  authorizePermission('parcel:view'),
+
   (req, res) => {
 
-    const id = req.params.id;
-
     const parcel = db.parcels.find(
-      parcel => parcel.id === id
+      item => item.id === req.params.id
     );
 
     if (!parcel) {
@@ -101,7 +117,40 @@ app.get(
     res.json(parcel);
 
   }
+
 );
+
+
+app.get(
+
+  '/api/dashboard/summary',
+
+  authenticateToken,
+
+  authorizePermission('dashboard:view'),
+
+  (req, res) => {
+
+    res.json({
+
+      totalParcels: db.parcels.length,
+
+      delayedParcels: db.parcels.filter(
+        parcel => parcel.status === 'DELAYED'
+      ).length,
+
+      dispatchedParcels: db.parcels.filter(
+        parcel => parcel.status === 'DISPATCHED'
+      ).length,
+
+      totalFacilities: db.facilities.length
+
+    });
+
+  }
+
+);
+
 
 app.get(
 
@@ -109,15 +158,9 @@ app.get(
 
   authenticateToken,
 
+  authorizePermission('admin:summary'),
+
   (req, res) => {
-
-    if (req.user.role !== 'ADMIN') {
-
-      return res.status(403).json({
-        message: 'Administrator access is required'
-      });
-
-    }
 
     res.json({
 
@@ -134,6 +177,7 @@ app.get(
   }
 
 );
+
 
 app.listen(PORT, () => {
 

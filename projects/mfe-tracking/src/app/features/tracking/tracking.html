@@ -2,6 +2,24 @@
 <section class="tracking-page">
 
   <h2>Parcel Tracking</h2>
+  <div class="permission-info">
+
+  @if (authService.hasPermission('parcel:update')) {
+
+    <p class="permission-allowed">
+      Your role allows parcel updates.
+    </p>
+
+  } @else {
+
+    <p class="permission-readonly">
+      You have read-only access to parcel updates.
+    </p>
+
+  }
+
+</div>
+
 @if (authService.currentUser(); as user) {
 
   <p class="operator-info">

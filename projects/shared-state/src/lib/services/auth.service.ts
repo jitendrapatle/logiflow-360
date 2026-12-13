@@ -14,9 +14,11 @@ import type {
   User,
   LoginRequest,
   LoginResponse,
-  AuthSession
+  AuthSession,
+  Permission
 } from 'shared-models';
 import { API_BASE_URL } from '../config/api.config';
+import { ROLE_PERMISSIONS } from '../config/role-permissions.config';
 
 @Injectable({
   providedIn: 'root'
@@ -52,6 +54,24 @@ export class AuthService {
   readonly userRole = computed(() =>
     this.currentUser()?.role ?? null
   );
+
+readonly permissions = computed<
+  readonly Permission[]
+>(() => {
+
+  const role = this.userRole();
+
+  return role
+    ? ROLE_PERMISSIONS[role] ?? []
+    : [];
+
+});
+
+hasPermission(permission: Permission): boolean {
+
+  return this.permissions().includes(permission);
+
+}
 
   // Login
   login(

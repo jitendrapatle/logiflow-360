@@ -5,7 +5,7 @@ import { loadRemoteModule } from
 
 import { RemoteUnavailable } from
   './shared/remote-unavailable/remote-unavailable';
-import { authGuard } from 'shared-state';
+import { authGuard, guestGuard, roleGuard } from 'shared-state';
 
 export const routes: Routes = [
 
@@ -19,33 +19,40 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent : ()=>
       import('./features/login/login').then(m=> m.Login)
   },
 
-  {
-    path: 'dashboard',
-    canActivate: [authGuard],
-    loadChildren: () =>
-      loadRemoteModule('mfe-dashboard', './Routes')
-        .then(m => m.routes)
-        .catch(error => {
+{
+  path: 'dashboard',
 
-          console.error(error);
+  canMatch: [
+    roleGuard(['ADMIN', 'SUPERVISOR'])
+  ],
 
-          return [
-            {
-              path: '',
-              component: RemoteUnavailable
-            }
-          ];
+  loadChildren: () =>
+    loadRemoteModule('mfe-dashboard', './Routes')
+      .then(m => m.routes)
+      .catch(error => {
 
-        })
-  },
+        console.error(error);
+
+        return [
+          {
+            path: '',
+            component: RemoteUnavailable
+          }
+        ];
+
+      })
+},
 
   {
     path: 'tracking',
-    canActivate: [authGuard],
+    canMatch: [
+      roleGuard(['ADMIN', 'SUPERVISOR', 'OPERATOR'])
+    ],
     loadChildren: () =>
       loadRemoteModule('mfe-tracking', './Routes')
         .then(m => m.routes)
@@ -62,7 +69,15 @@ export const routes: Routes = [
 
         })
   },
+{
+  path: 'unauthorized',
 
+  canActivate: [authGuard],
+
+  loadComponent: () =>
+    import('./shared/unauthorized/unauthorized')
+      .then(m => m.Unauthorized)
+},
   {
     path: '**',
     redirectTo: ''
