@@ -55,23 +55,23 @@ export class AuthService {
     this.currentUser()?.role ?? null
   );
 
-readonly permissions = computed<
-  readonly Permission[]
->(() => {
+  readonly permissions = computed<
+    readonly Permission[]
+  >(() => {
 
-  const role = this.userRole();
+    const role = this.userRole();
 
-  return role
-    ? ROLE_PERMISSIONS[role] ?? []
-    : [];
+    return role
+      ? ROLE_PERMISSIONS[role] ?? []
+      : [];
 
-});
+  });
 
-hasPermission(permission: Permission): boolean {
+  hasPermission(permission: Permission): boolean {
 
-  return this.permissions().includes(permission);
+    return this.permissions().includes(permission);
 
-}
+  }
 
   // Login
   login(
@@ -121,25 +121,35 @@ hasPermission(permission: Permission): boolean {
 
   // Restore authentication after refresh
 
-private restoreSession(): AuthSession | null {
+  private restoreSession(): AuthSession | null {
 
-  try {
+    try {
 
-    const storedSession = sessionStorage.getItem(
-      this.storageKey
-    );
+      const storedSession = sessionStorage.getItem(
+        this.storageKey
+      );
 
-    if (!storedSession) {
-      return null;
-    }
+      if (!storedSession) {
+        return null;
+      }
 
-    const session = JSON.parse(storedSession) as AuthSession;
+      const session = JSON.parse(storedSession) as AuthSession;
 
-    if (
-      !session?.token ||
-      !session?.user?.id ||
-      this.isTokenExpired(session.token)
-    ) {
+      if (
+        !session?.token ||
+        !session?.user?.id ||
+        this.isTokenExpired(session.token)
+      ) {
+
+        sessionStorage.removeItem(this.storageKey);
+
+        return null;
+
+      }
+
+      return session;
+
+    } catch {
 
       sessionStorage.removeItem(this.storageKey);
 
@@ -147,55 +157,45 @@ private restoreSession(): AuthSession | null {
 
     }
 
-    return session;
+  }
 
-  } catch {
 
-    sessionStorage.removeItem(this.storageKey);
+  private isTokenExpired(token: string): boolean {
 
-    return null;
+    try {
+
+      const payload = token.split('.')[1];
+
+      if (!payload) {
+        return true;
+      }
+
+      const base64 = payload
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+
+      const decoded = JSON.parse(atob(base64));
+
+      if (typeof decoded.exp !== 'number') {
+        return true;
+      }
+
+      return decoded.exp * 1000 <= Date.now();
+
+    } catch {
+
+      return true;
+
+    }
 
   }
 
-}
+  hasValidSession(): boolean {
 
+    const token = this.token();
 
- private isTokenExpired(token: string): boolean {
-
-  try {
-
-    const payload = token.split('.')[1];
-
-    if (!payload) {
-      return true;
-    }
-
-    const base64 = payload
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-
-    const decoded = JSON.parse(atob(base64));
-
-    if (typeof decoded.exp !== 'number') {
-      return true;
-    }
-
-    return decoded.exp * 1000 <= Date.now();
-
-  } catch {
-
-    return true;
+    return !!token && !this.isTokenExpired(token);
 
   }
-
-}
-
-hasValidSession(): boolean {
-
-  const token = this.token();
-
-  return !!token && !this.isTokenExpired(token);
-
-}
 
 }

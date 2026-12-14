@@ -1,26 +1,25 @@
-
 <section class="tracking-page">
 
   <h2>Parcel Tracking</h2>
   <div class="permission-info">
 
-  @if (authService.hasPermission('parcel:update')) {
+    @if (authService.hasPermission('parcel:update')) {
 
     <p class="permission-allowed">
       Your role allows parcel updates.
     </p>
 
-  } @else {
+    } @else {
 
     <p class="permission-readonly">
       You have read-only access to parcel updates.
     </p>
 
-  }
+    }
 
-</div>
+  </div>
 
-@if (authService.currentUser(); as user) {
+  @if (authService.currentUser(); as user) {
 
   <p class="operator-info">
 
@@ -30,7 +29,7 @@
 
   </p>
 
-}
+  }
   <p>Monitor parcel movements across facilities.</p>
 
   @if (!loading() && !errorMessage()) {
@@ -57,74 +56,72 @@
 
   </div>
 
-}
+  }
 
 
   @if (loading()) {
 
-    <div class="loading-state" role="status">
-      Loading parcels...
-    </div>
+  <div class="loading-state" role="status">
+    Loading parcels...
+  </div>
 
   } @else if (errorMessage()) {
 
-    <div class="error-state">
+  <div class="error-state">
 
-      <p role="alert">{{ errorMessage() }}</p>
+    <p role="alert">{{ errorMessage() }}</p>
 
-      <button type="button" (click)="loadParcels()">
-        Retry
-      </button>
+    <button type="button" (click)="loadParcels()">
+      Retry
+    </button>
 
-    </div>
+  </div>
 
   } @else {
 
-    <div class="table-container">
+  <div class="table-container">
 
-      <table class="parcel-table">
+    <table class="parcel-table">
 
-        <thead>
-          <tr>
-            <th scope="col">Parcel ID</th>
-            <th scope="col">Facility</th>
-            <th scope="col">Destination</th>
-            <th scope="col">Location</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
+      <thead>
+        <tr>
+          <th scope="col">Parcel ID</th>
+          <th scope="col">Facility</th>
+          <th scope="col">Destination</th>
+          <th scope="col">Location</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
 
-        <tbody>
+      <tbody>
 
-          @for (parcel of parcels(); track parcel.id) {
+        @for (parcel of parcels(); track parcel.id) {
 
-            <tr>
-              <td>{{ parcel.id }}</td>
-              <td>{{ parcel.facilityId }}</td>
-              <td>{{ parcel.destination }}</td>
-              <td>{{ parcel.location }}</td>
-              <td>
-                <span
-                  class="status"
-                  [class.delayed]="parcel.status === 'DELAYED'">
-                  {{ parcel.status }}
-                </span>
-              </td>
-            </tr>
+        <tr>
+          <td>{{ parcel.id }}</td>
+          <td>{{ parcel.facilityId }}</td>
+          <td>{{ parcel.destination }}</td>
+          <td>{{ parcel.location }}</td>
+          <td>
+            <span class="status" [class.delayed]="parcel.status === 'DELAYED'">
+              {{ parcel.status }}
+            </span>
+          </td>
+        </tr>
 
-          } @empty {
+        } @empty {
 
-            <tr>
-              <td colspan="5">No parcels found.</td>
-            </tr>
+        <tr>
+          <td colspan="5">No parcels found.</td>
+        </tr>
 
-          }
+        }
 
-        </tbody>
+      </tbody>
 
-      </table>
+    </table>
 
-    </div>
+  </div>
 
   }
 

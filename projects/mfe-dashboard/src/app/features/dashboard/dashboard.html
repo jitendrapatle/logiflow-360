@@ -2,21 +2,21 @@
 
   <div class="dashboard-header">
     <h2>Operations Dashboard</h2>
-@if (authService.currentUser(); as user) {
+    @if (authService.currentUser(); as user) {
 
-  <div class="welcome-message">
+    <div class="welcome-message">
 
-    <h2>Welcome, {{ user.name }}</h2>
+      <h2>Welcome, {{ user.name }}</h2>
 
-    <p>Current role: {{ user.role }}</p>
+      <p>Current role: {{ user.role }}</p>
 
-  </div>
+    </div>
 
-}
+    }
     <p>
-  Current Facility:
-  {{ facilityContext.selectedFacility()}}
-</p>
+      Current Facility:
+      {{ facilityContext.selectedFacility()}}
+    </p>
     <p>Real-time logistics performance overview</p>
   </div>
 
@@ -24,43 +24,41 @@
 
     @for (metric of metrics; track metric.label) {
 
-      <article class="metric-card">
+    <article class="metric-card">
 
-        <span class="metric-label">
-          {{ metric.label }}
-        </span>
+      <span class="metric-label">
+        {{ metric.label }}
+      </span>
 
-        <div class="metric-value">
-          {{ metric.value }}
-          <small>{{ metric.unit }}</small>
-        </div>
+      <div class="metric-value">
+        {{ metric.value }}
+        <small>{{ metric.unit }}</small>
+      </div>
 
-      </article>
+    </article>
 
     }
 
   </div>
-<section class="incident-card">
+  <section class="incident-card">
 
-  <h3>Operational Exception</h3>
+    <h3>Operational Exception</h3>
 
-  <p>Parcel PCL-1002 is delayed at Conveyor CV-102.</p>
+    <p>Parcel PCL-1002 is delayed at Conveyor CV-102.</p>
 
-@if (
-  authService.hasPermission('parcel:investigate')
-) {
+    @if (
+    authService.hasPermission('parcel:investigate')
+    ) {
 
-  <button
-    type="button"
-    (click)="investigateParcel('PCL-1002')">
+    <button type="button" (click)="investigateParcel('PCL-1002')">
 
-    Investigate Parcel
+      Investigate Parcel
 
-  </button>
+    </button>
 
-}
+    }
 
-</section>
+  </section>
   <div class="remote-status">
     Dashboard Micro Frontend is running successfully.
   </div>
