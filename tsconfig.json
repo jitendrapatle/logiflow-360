@@ -18,7 +18,8 @@
       ],
       "shared-state": [
         // "./dist/shared-state",
-        "./projects/shared-state/src/public-api.ts"]
+        "./projects/shared-state/src/public-api.ts"
+      ]
     },
     // "paths": {
     //   "shared-models": ["./projects/shared-models/src/public-api.ts"],
@@ -65,6 +66,12 @@
     },
     {
       "path": "./projects/shared-state/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mfe-reports/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/mfe-reports/tsconfig.spec.json"
     }
   ]
 }
