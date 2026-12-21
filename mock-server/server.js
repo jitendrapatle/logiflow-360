@@ -61,8 +61,8 @@ app.get(
 
 // Protected parcels API
 
-app.get(
 
+app.get(
   '/api/parcels',
 
   authenticateToken,
@@ -71,9 +71,61 @@ app.get(
 
   (req, res) => {
 
-    const facilityId = req.query.facilityId;
+    const {
+      facilityId = '',
+      search = '',
+      status = '',
+      page = '1',
+      pageSize = '5',
+      sortBy = 'id',
+      sortOrder = 'asc'
+    } = req.query;
 
-    let parcels = db.parcels;
+    const currentPage = Number(page);
+    const limit = Number(pageSize);
+
+    const allowedSortFields = [
+      'id',
+      'destination',
+      'location',
+      'status'
+    ];
+
+    const allowedStatuses = [
+      'IN_TRANSIT',
+      'DELAYED',
+      'DISPATCHED',
+      'PROCESSING',
+      'DELIVERED'
+    ];
+
+    // 1. Validate query parameters
+
+    if (
+      !Number.isSafeInteger(currentPage) ||
+      currentPage < 1 ||
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit > 100 ||
+      !allowedSortFields.includes(sortBy) ||
+      !['asc', 'desc'].includes(sortOrder) ||
+      typeof search !== 'string' ||
+      typeof facilityId !== 'string' ||
+      typeof status !== 'string' ||
+      (status && !allowedStatuses.includes(status))
+    ) {
+
+      return res.status(400).json({
+        message: 'Invalid query parameters'
+      });
+
+    }
+
+    // 2. Copy original records
+
+    let parcels = [...db.parcels];
+
+    // 3. Facility filter
 
     if (facilityId) {
 
@@ -83,10 +135,114 @@ app.get(
 
     }
 
-    res.json(parcels);
+    // 4. Search filter
+
+    const searchText = search.trim().toLowerCase();
+
+    if (searchText) {
+
+      parcels = parcels.filter(parcel =>
+
+        parcel.id.toLowerCase().includes(searchText) ||
+
+        parcel.destination.toLowerCase()
+          .includes(searchText) ||
+
+        parcel.location.toLowerCase()
+          .includes(searchText)
+
+      );
+
+    }
+
+    // 5. Status filter
+
+    if (status) {
+
+      parcels = parcels.filter(
+        parcel => parcel.status === status
+      );
+
+    }
+
+    // 6. Calculate statistics before pagination
+
+    const statistics = {
+
+      total: parcels.length,
+
+      inTransit: parcels.filter(
+        p => p.status === 'IN_TRANSIT'
+      ).length,
+
+      delayed: parcels.filter(
+        p => p.status === 'DELAYED'
+      ).length,
+
+      dispatched: parcels.filter(
+        p => p.status === 'DISPATCHED'
+      ).length,
+
+      processing: parcels.filter(
+        p => p.status === 'PROCESSING'
+      ).length,
+
+      delivered: parcels.filter(
+        p => p.status === 'DELIVERED'
+      ).length
+
+    };
+
+    // 7. Sorting
+
+    parcels.sort((a, b) => {
+
+      const comparison = String(a[sortBy])
+        .localeCompare(String(b[sortBy]));
+
+      const result =
+        comparison || a.id.localeCompare(b.id);
+
+      return sortOrder === 'asc'
+        ? result
+        : -result;
+
+    });
+
+    // 8. Pagination
+
+    const totalRecords = parcels.length;
+
+    const totalPages = Math.ceil(
+      totalRecords / limit
+    );
+
+    const startIndex = (currentPage - 1) * limit;
+
+    const paginatedParcels = parcels.slice(
+      startIndex,
+      startIndex + limit
+    );
+
+    // 9. Final response
+
+    return res.json({
+
+      items: paginatedParcels,
+
+      totalRecords,
+
+      totalPages,
+
+      page: currentPage,
+
+      pageSize: limit,
+
+      statistics
+
+    });
 
   }
-
 );
 
 
