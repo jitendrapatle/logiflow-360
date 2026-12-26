@@ -1,9 +1,22 @@
 
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import {
+  Injectable,
+  inject
+} from '@angular/core';
+
+import {
+  HttpClient,
+  HttpParams
+} from '@angular/common/http';
+
 import { Observable } from 'rxjs';
 
-import { Parcel } from 'shared-models';
+import type {
+  Parcel,
+  ParcelQuery,
+  ParcelResponse
+} from 'shared-models';
+
 import { API_BASE_URL } from 'shared-state';
 
 @Injectable({
@@ -11,26 +24,62 @@ import { API_BASE_URL } from 'shared-state';
 })
 export class ParcelService {
 
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-     `${API_BASE_URL}/parcels`;
+    `${API_BASE_URL}/parcels`;
 
-  getParcels(facilityId?: string): Observable<Parcel[]> {
+  getParcels(
+    query: ParcelQuery
+  ): Observable<ParcelResponse> {
 
-    let params = new HttpParams();
+    let params = new HttpParams()
 
-    if (facilityId) {
-      params = params.set('facilityId', facilityId);
+      .set('page', query.page)
+
+      .set('pageSize', query.pageSize)
+
+      .set('sortBy', query.sortBy)
+
+      .set('sortOrder', query.sortOrder);
+
+    if (query.facilityId) {
+
+      params = params.set(
+        'facilityId',
+        query.facilityId
+      );
+
     }
 
-    return this.http.get<Parcel[]>(this.apiUrl, {
-      params
-    });
+    if (query.search) {
+
+      params = params.set(
+        'search',
+        query.search
+      );
+
+    }
+
+    if (query.status) {
+
+      params = params.set(
+        'status',
+        query.status
+      );
+
+    }
+
+    return this.http.get<ParcelResponse>(
+      this.apiUrl,
+      { params }
+    );
 
   }
 
-  getParcelById(id: string): Observable<Parcel> {
+  getParcelById(
+    id: string
+  ): Observable<Parcel> {
 
     return this.http.get<Parcel>(
       `${this.apiUrl}/${id}`
