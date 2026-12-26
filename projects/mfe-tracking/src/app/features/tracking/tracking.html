@@ -1,213 +1,366 @@
-<section class="tracking-page">
 
-  <h2>Parcel Tracking</h2>
-  <div class="permission-info">
+@let selectedId = selectedParcel$ | async;
 
-    @if (authService.hasPermission('parcel:update')) {
+<section class="tracking">
 
-    <p class="permission-allowed">
-      Your role allows parcel updates.
+  <header class="page-header">
+
+    <div>
+
+      <h1>Parcel Tracking</h1>
+
+      <p>Monitor and manage parcel operations</p>
+
+    </div>
+
+    <button
+      type="button"
+      (click)="retry()"
+      [disabled]="loading()">
+
+      Refresh
+
+    </button>
+
+  </header>
+
+  @if (authService.currentUser(); as user) {
+
+    <p class="operator-info">
+      Signed in as: {{ user.name }} ({{ user.role }})
     </p>
+
+  }
+
+  @if (authService.hasPermission('parcel:update')) {
+
+    <p>Your role allows parcel updates.</p>
+
+  }
+
+  @if (selectedId) {
+
+    <div class="selected-parcel">
+
+      <strong>
+        Investigating parcel: {{ selectedId }}
+      </strong>
+
+      <button
+        type="button"
+        (click)="clearSelection()">
+
+        Clear selection
+
+      </button>
+
+    </div>
+
+  }
+
+  <div class="metrics">
+
+    <article class="metric-card">
+
+      <span>Matching parcels</span>
+
+      <strong>
+        {{ loading() || !response() ? '—' : totalParcels() }}
+      </strong>
+
+    </article>
+
+    <article class="metric-card">
+
+      <span>In transit</span>
+
+      <strong>
+        {{ statistics()?.inTransit ?? '—' }}
+      </strong>
+
+    </article>
+
+    <article class="metric-card">
+
+      <span>Delayed parcels</span>
+
+      <strong class="danger">
+        {{ statistics()?.delayed ?? '—' }}
+      </strong>
+
+    </article>
+
+  </div>
+
+  <!-- Chart will be added in Checkpoint 2F.6 -->
+
+  <div class="filters">
+
+    <div class="form-field">
+
+      <label for="parcel-search">
+        Search parcels
+      </label>
+
+      <input
+        id="parcel-search"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Parcel ID, destination or location">
+
+    </div>
+
+    <div class="form-field">
+
+      <label for="parcel-status">
+        Status
+      </label>
+
+      <select
+        id="parcel-status"
+        [formControl]="statusControl">
+
+        <option value="">All statuses</option>
+
+        <option value="IN_TRANSIT">
+          In transit
+        </option>
+
+        <option value="DELAYED">
+          Delayed
+        </option>
+
+        <option value="DISPATCHED">
+          Dispatched
+        </option>
+
+        <option value="PROCESSING">
+          Processing
+        </option>
+
+        <option value="DELIVERED">
+          Delivered
+        </option>
+
+      </select>
+
+    </div>
+
+    <button
+      type="button"
+      (click)="resetFilters()">
+
+      Reset filters
+
+    </button>
+
+  </div>
+
+  <div
+    class="table-wrapper"
+    [attr.aria-busy]="loading()">
+
+    @if (loading()) {
+
+      <div class="state-message" role="status">
+
+        Loading parcels...
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <div class="state-message" role="alert">
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          (click)="retry()">
+
+          Try again
+
+        </button>
+
+      </div>
+
+    } @else if (parcels().length === 0) {
+
+      <div class="state-message" role="status">
+
+        <h3>No parcels found</h3>
+
+        <p>Try changing your search or filters.</p>
+
+      </div>
 
     } @else {
 
-    <p class="permission-readonly">
-      You have read-only access to parcel updates.
-    </p>
+      <table>
+
+        <caption>
+          Parcels matching the current filters
+        </caption>
+
+        <thead>
+
+          <tr>
+
+            <th
+              scope="col"
+              [attr.aria-sort]="getSortDirection('id')">
+
+              <button
+                type="button"
+                (click)="changeSort('id')">
+
+                Parcel ID
+                {{ getSortDirection('id') === 'ascending'
+                    ? '↑'
+                    : getSortDirection('id') === 'descending'
+                      ? '↓'
+                      : '↕' }}
+
+              </button>
+
+            </th>
+
+            <th
+              scope="col"
+              [attr.aria-sort]="getSortDirection('destination')">
+
+              <button
+                type="button"
+                (click)="changeSort('destination')">
+
+                Destination
+                {{ getSortDirection('destination') === 'ascending'
+                    ? '↑'
+                    : getSortDirection('destination') === 'descending'
+                      ? '↓'
+                      : '↕' }}
+
+              </button>
+
+            </th>
+
+            <th scope="col">Current Location</th>
+
+            <th
+              scope="col"
+              [attr.aria-sort]="getSortDirection('status')">
+
+              <button
+                type="button"
+                (click)="changeSort('status')">
+
+                Status
+                {{ getSortDirection('status') === 'ascending'
+                    ? '↑'
+                    : getSortDirection('status') === 'descending'
+                      ? '↓'
+                      : '↕' }}
+
+              </button>
+
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (parcel of parcels(); track parcel.id) {
+
+            <tr
+              [class.selected-row]="parcel.id === selectedId">
+
+              <td>{{ parcel.id }}</td>
+
+              <td>{{ parcel.destination }}</td>
+
+              <td>{{ parcel.location }}</td>
+
+              <td>
+
+                <span
+                  class="status"
+                  [class.delayed]="parcel.status === 'DELAYED'">
+
+                  {{ parcel.status }}
+
+                </span>
+
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
 
     }
 
   </div>
 
-  @if (authService.currentUser(); as user) {
+  @if (response(); as result) {
 
-  <p class="operator-info">
+    <div class="pagination">
 
-    Signed in as: {{ user.name }}
+      <span role="status">
 
-    ({{ user.role }})
+        Showing {{ firstRecord() }}–{{ lastRecord() }}
+        of {{ totalParcels() }} parcels
 
-  </p>
+      </span>
 
-  }
-  <p>Monitor parcel movements across facilities.</p>
+      <div class="pagination-actions">
 
-  @if (!loading() && !errorMessage()) {
+        <label for="page-size">Rows per page</label>
 
-  <div class="summary-grid">
+        <select
+          id="page-size"
+          #pageSizeSelect
+          [value]="pageSize()"
+          (change)="changePageSize(+pageSizeSelect.value)">
 
-    <article class="summary-card">
+          <option value="2">2</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
 
-      <p>Total Parcels</p>
+        </select>
 
-      <h2>{{ totalParcels() }}</h2>
+        <button
+          type="button"
+          [disabled]="page() <= 1"
+          (click)="changePage(page() - 1)">
 
-    </article>
+          Previous
 
-    <article class="summary-card">
+        </button>
 
-      <p>Delayed Parcels</p>
+        <span>
+          {{ totalPages() === 0 ? 0 : page() }}
+          / {{ totalPages() }}
+        </span>
 
-      <h2 class="delayed-count">
-        {{ delayedParcels() }}
-      </h2>
+        <button
+          type="button"
+          [disabled]="page() >= totalPages()"
+          (click)="changePage(page() + 1)">
 
-    </article>
+          Next
 
-  </div>
+        </button>
 
-  }
+      </div>
 
-
-  @if (loading()) {
-
-  <div class="loading-state" role="status">
-    Loading parcels...
-  </div>
-
-  } @else if (errorMessage()) {
-
-  <div class="error-state">
-
-    <p role="alert">{{ errorMessage() }}</p>
-
-    <button type="button" (click)="loadParcels()">
-      Retry
-    </button>
-
-  </div>
-
-  } @else {
-
-  <div class="table-container">
-
-    <table class="parcel-table">
-
-      <thead>
-        <tr>
-          <th scope="col">Parcel ID</th>
-          <th scope="col">Facility</th>
-          <th scope="col">Destination</th>
-          <th scope="col">Location</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        @for (parcel of parcels(); track parcel.id) {
-
-        <tr>
-          <td>{{ parcel.id }}</td>
-          <td>{{ parcel.facilityId }}</td>
-          <td>{{ parcel.destination }}</td>
-          <td>{{ parcel.location }}</td>
-          <td>
-            <span class="status" [class.delayed]="parcel.status === 'DELAYED'">
-              {{ parcel.status }}
-            </span>
-          </td>
-        </tr>
-
-        } @empty {
-
-        <tr>
-          <td colspan="5">No parcels found.</td>
-        </tr>
-
-        }
-
-      </tbody>
-
-    </table>
-
-  </div>
+    </div>
 
   }
 
 </section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- @let selectedId = selectedParcel$ | async;
-<section class="tracking">
-
-  <header class="page-header">
-    <h2>Parcel Tracking</h2>
-    <p>
-  Current Facility:
-  {{ facilityContext.selectedFacility()?.name }}
-</p>
-    <p>Monitor parcel movement and sorting status.</p>
-  </header>
-
-  @if (selectedId) {
-
-  <div class="selected-parcel">
-
-    <strong>Investigating parcel: {{ selectedId }}</strong>
-
-    <button
-      type="button"
-      (click)="clearSelection()">
-
-      Clear selection
-
-    </button>
-
-  </div>
-
-}
- 
-  <div class="table-wrapper">
-
-    <table>
-      <caption>Parcel movement records</caption>
-
-      <thead>
-        <tr>
-          <th scope="col">Parcel ID</th>
-          <th scope="col">Destination</th>
-          <th scope="col">Current Location</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        @for (parcel of parcels(); track parcel.id) {
-
-          <tr [class.selected-row]="parcel.id === selectedId">
-            <td>{{ parcel.id }}</td>
-            <td>{{ parcel.destination }}</td>
-            <td>{{ parcel.location }}</td>
-
-            <td>
-              <span
-                class="status"
-                [class.delayed]="parcel.status === 'DELAYED'">
-                {{ parcel.status }}
-              </span>
-            </td>
-          </tr>
-
-        }
-
-      </tbody>
-    </table>
-
-  </div>
-
-</section> -->
